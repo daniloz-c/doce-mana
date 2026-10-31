@@ -242,45 +242,7 @@ function App() {
         </button>
       </header>
 
-      <main>
-        <section className="hero" id="inicio">
-          <div className="hero-copy">
-            <span className="eyebrow"><span /> um docinho muda tudo</span>
-            <h1>Pequenos prazeres,<br />feitos com <em>amor.</em></h1>
-            <p>
-              Morangos do amor, brownies e outros docinhos artesanais para
-              deixar qualquer momento mais gostoso.
-            </p>
-            <div className="hero-actions">
-              <a className="button button-primary" href="#cardapio">
-                Ver nosso cardápio <Icon name="arrow" size={18} />
-              </a>
-              <span className="made-note">
-                <span className="made-note-icon">♡</span> Feito à mão, com carinho
-              </span>
-            </div>
-            <div className="hero-proof">
-              <span className="proof-stars" aria-label="5 estrelas">★★★★★</span>
-              <span>Um carinho em forma de doce</span>
-            </div>
-            <div className="opening-hours" aria-label="Horário de funcionamento">
-              <span className="opening-hours-icon" aria-hidden="true">☼</span>
-              <p>Terça a sexta<small>das 12h às 19h</small></p>
-            </div>
-          </div>
-          <div className="hero-art" aria-label="Brownie recheado artesanal">
-            <div className="hero-sticker">feito<br />com amor <span>♡</span></div>
-            <img src={browniePhoto} alt="Brownies recheados de chocolate" />
-            <div className="hero-caption">
-              <span>da nossa cozinha</span>
-              <strong>pra adoçar a sua vida</strong>
-            </div>
-            <span className="art-sparkle sparkle-one">✳</span>
-            <span className="art-sparkle sparkle-two">✦</span>
-          </div>
-          <span className="hero-decoration decor-left">✳</span>
-          <span className="hero-decoration decor-right">✿</span>
-        </section>
+      <main id="inicio">
 
         <section className="promise-strip" aria-label="Nossos cuidados">
           <div><span>♡</span><p>Feito à mão<small>com muito carinho</small></p></div>
