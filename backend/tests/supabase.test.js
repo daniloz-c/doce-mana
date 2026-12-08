@@ -48,6 +48,36 @@ const orderPayload = () => ({
 
 const calls = fn => fn.mock.calls.map(call => call.arguments);
 
+test('Supabase preserva código e status de falha sem carregar detalhes privados', async t => {
+  const { models } = loadAdapter(t, {
+    rowResult: {
+      data: null,
+      status: 404,
+      error: { code: 'PGRST205', message: 'private message', details: 'private SQL', hint: 'private hint' }
+    }
+  });
+  await assert.rejects(models.Product.getById(1), error => {
+    assert.equal(error.message, 'Persistência indisponível');
+    assert.equal(error.code, 'PGRST205');
+    assert.equal(error.upstreamStatus, 404);
+    assert.doesNotMatch(require('node:util').inspect(error), /private/);
+    assert.equal(error.status, undefined, 'status remoto não deve controlar a resposta HTTP pública');
+    return true;
+  });
+});
+
+test('Supabase descarta códigos não estruturados e status inválidos', async t => {
+  const { models } = loadAdapter(t, {
+    rowResult: { data: null, status: 'private status', error: { code: 'private credential', message: 'private message' } }
+  });
+  await assert.rejects(models.Product.getById(1), error => {
+    assert.equal(error.code, undefined);
+    assert.equal(error.upstreamStatus, undefined);
+    assert.doesNotMatch(require('node:util').inspect(error), /private/);
+    return true;
+  });
+});
+
 test('Supabase create_order envia telefone null e retorna pedido com itens e nomes', async t => {
   const row = {
     id: 42,

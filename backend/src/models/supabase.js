@@ -5,11 +5,16 @@ function getClient() {
   return client;
 }
 async function result(query) {
-  const { data, error } = await query;
+  const { data, error, status } = await query;
   if (error) {
     if (error.message === 'ownership mismatch') throw Object.assign(new Error('Token de pedido já utilizado por outro cliente'), { status: 409 });
     if (['insufficient_stock', 'invalid_transition'].includes(error.message)) throw Object.assign(new Error(error.message === 'insufficient_stock' ? 'Estoque insuficiente. Atualize a sacola.' : 'Transição de status inválida'), { status: 409 });
-    throw new Error('Persistência indisponível');
+    // Upstream messages/details can contain customer data, SQL and credentials.
+    // Preserve only structured diagnostics for the controllers' server-side logs.
+    const failure = new Error('Persistência indisponível');
+    if (typeof error.code === 'string' && /^(?:[A-Z0-9]{5}|PGRST\d{3})$/.test(error.code)) failure.code = error.code;
+    if (Number.isInteger(status) && status >= 0 && status <= 599) failure.upstreamStatus = status;
+    throw failure;
   }
   return data;
 }
