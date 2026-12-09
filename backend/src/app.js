@@ -13,6 +13,7 @@ app.use('/api', (req, res, next) => {
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', require('./auth').csrf);
 app.get('/api/health', (req, res) => res.json({ success: true, message: 'Doce Maná API ativa' }));
+app.post('/api/orders/whatsapp', require('./orderLimiter')(), require('./controllers/inventoryController').createWhatsApp);
 app.post('/api/orders', require('./auth').csrf, require('./customerAuth').requireCustomer, require('./orderLimiter')(), require('./controllers/inventoryController').create);
 app.get('/api/customer/callback', require('./orderLimiter')({ limit: 20, windowMs: 600000 }), require('./customerAuth').callback);
 app.get('/api/customer/session', require('./customerAuth').session);

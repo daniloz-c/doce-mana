@@ -44,10 +44,14 @@ function AdminDashboard({ onLogout }) {
 
   useEffect(() => {
     loadDashboardData();
+    const refresh = () => loadDashboardData(false);
+    const timer = setInterval(refresh, 15000);
+    window.addEventListener('focus', refresh);
+    return () => { clearInterval(timer); window.removeEventListener('focus', refresh); };
   }, []);
 
-  const loadDashboardData = async () => {
-    setLoading(true);
+  const loadDashboardData = async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     try {
       const dashboardData = await api.getAdminDashboard();
       setDashboardStats(dashboardData);
@@ -59,7 +63,7 @@ function AdminDashboard({ onLogout }) {
       setError(error.message);
       return false;
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   };
 

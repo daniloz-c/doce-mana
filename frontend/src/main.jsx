@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { createDirectCheckout } from './directCheckout';
+import { registerWhatsAppCheckout } from './directCheckout';
 import { loadCart, saveCart } from './cartStorage';
 import ProductDetails from './components/ProductDetails';
 import { productIdFromUrl, productUrl, shareProduct } from './productShare';
@@ -178,7 +178,8 @@ function App() {
     0,
   );
 
-  function checkout() {
+  async function checkout() {
+    if (submitting) return;
     setCheckoutError('');
     if (!cartItems.length) {
       setCheckoutError('Seu carrinho está vazio. Adicione produtos para fazer um pedido.');
@@ -191,7 +192,10 @@ function App() {
 
     setSubmitting(true);
     try {
-      const directCheckout = createDirectCheckout(cartItems, cartTotal);
+      const directCheckout = await registerWhatsAppCheckout(cartItems, { api, storage: sessionStorage });
+      saveCart(sessionStorage, {});
+      sessionStorage.removeItem('doce-pending-order');
+      setCart({});
       window.location.assign(directCheckout.url);
     } catch (error) {
       setCheckoutError(error.message);
@@ -466,7 +470,7 @@ function App() {
                   <div><span>Subtotal</span><strong>{formatPrice(cartTotal)}</strong></div>
                   <small>Ao finalizar, seu pedido será aberto diretamente no WhatsApp ♡</small>
                   <button type="button" disabled={submitting || catalogLoading || !!catalogError || !cartItems.length} className="button button-primary checkout-button" onClick={checkout}>
-                    {submitting ? 'Abrindo WhatsApp...' : 'Finalizar compra'} <Icon name="arrow" size={18} />
+                    {submitting ? 'Registrando pedido...' : 'Finalizar compra'} <Icon name="arrow" size={18} />
                   </button>
                 </div>
               </>

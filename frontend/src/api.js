@@ -147,6 +147,13 @@ class ApiClient {
   }
 
   // Orders
+  async createWhatsAppOrder(orderData) {
+    return this.request('/orders/whatsapp', {
+      method: 'POST',
+      body: JSON.stringify(orderData)
+    });
+  }
+
   async createOrder(orderData) {
     return this.request('/orders', {
       method: 'POST',

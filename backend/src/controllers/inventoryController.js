@@ -1,7 +1,7 @@
 const Product = require('../models/Product');
 const Order = require('../models/Order');
-exports.create = async (req, res) => {
-  if (!req.customer?.id) return res.status(401).json({ success: false, message: 'Entre com Google para finalizar o pedido' });
+async function createOrder(req, res, whatsapp = false) {
+  if (!whatsapp && !req.customer?.id) return res.status(401).json({ success: false, message: 'Entre com Google para finalizar o pedido' });
   const input = req.body;
   if (!input || typeof input.request_id !== 'string' || !/^[a-f0-9-]{36}$/i.test(input.request_id) || !Array.isArray(input.items) || !input.items.length || input.items.length > 100 || input.items.some(item => !item || !Number.isSafeInteger(item.product_id) || item.product_id <= 0 || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || item.quantity > 100000) || new Set(input.items.map(item => item.product_id)).size !== input.items.length) {
     return res.status(400).json({ success: false, message: 'Dados do pedido inválidos' });
@@ -9,9 +9,9 @@ exports.create = async (req, res) => {
   try {
     const payload = {
       ...input,
-      customer_id: req.customer.id,
-      customer_email: req.customer.email,
-      customer_name: require('../customerAuth').publicCustomer(req.customer).name,
+      customer_id: whatsapp ? `whatsapp:${input.request_id}` : req.customer.id,
+      customer_email: whatsapp ? null : req.customer.email,
+      customer_name: whatsapp ? 'Cliente WhatsApp' : require('../customerAuth').publicCustomer(req.customer).name,
       customer_phone: null
     };
     const order = await Order.create(payload);
@@ -19,7 +19,9 @@ exports.create = async (req, res) => {
   } catch (error) {
     res.status(error.status || 503).json({ success: false, message: error.status === 409 ? error.message : 'Não foi possível registrar o pedido. Tente novamente.' });
   }
-};
+}
+exports.create = (req, res) => createOrder(req, res);
+exports.createWhatsApp = (req, res) => createOrder(req, res, true);
 exports.importCatalog = async (req, res) => {
   try {
     const imported = await Product.importCatalog();
