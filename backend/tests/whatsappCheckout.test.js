@@ -22,13 +22,17 @@ test('pedido WhatsApp sem login aparece no painel, baixa estoque uma vez e prote
     const post = (path, body, origin = process.env.APP_ORIGIN) => fetch(`${base}${path}`, {
       method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body)
     });
-    const payload = { request_id: randomUUID(), customer_id: 'forged', customer_email: 'forged@test.com', total_amount: 1, items: [{ product_id: product.id, quantity: 2 }] };
+    const payload = { request_id: randomUUID(), customer_name: '  Maria   Silva  ', customer_id: 'forged', customer_email: 'forged@test.com', total_amount: 1, items: [{ product_id: product.id, quantity: 2 }] };
     assert.equal((await post('/api/orders/whatsapp', payload, 'https://evil.test')).status, 403);
     assert.equal((await post('/api/orders/whatsapp', { ...payload, items: [] })).status, 400);
+    for (const customer_name of [null, '', '   ', 'a'.repeat(101), 123]) {
+      assert.equal((await post('/api/orders/whatsapp', { ...payload, customer_name })).status, 400);
+    }
     const response = await post('/api/orders/whatsapp', payload);
     assert.equal(response.status, 201);
     const { order } = await response.json();
     assert.equal(order.total_amount, 17);
+    assert.equal(order.customer_name, 'Maria Silva');
     assert.equal(order.items[0].name, 'Brownie');
     assert.equal((await (await post('/api/orders/whatsapp', payload)).json()).order.id, order.id);
     assert.equal((await Product.getById(product.id)).stock_quantity, 1);
@@ -41,7 +45,7 @@ test('pedido WhatsApp sem login aparece no painel, baixa estoque uma vez e prote
       assert.equal(result.orders.length, 1);
       assert.equal(result.orders[0].id, order.id);
       assert.equal(result.orders[0].status, 'pending');
-      assert.equal(result.orders[0].customer_name, 'Cliente WhatsApp');
+      assert.equal(result.orders[0].customer_name, 'Maria Silva');
       assert.equal(result.orders[0].customer_email, null);
       assert.equal(result.orders[0].customer_id, `whatsapp:${payload.request_id}`);
     }

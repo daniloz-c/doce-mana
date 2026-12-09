@@ -83,6 +83,7 @@ function App() {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
+  const [customerName, setCustomerName] = useState('');
 
   async function refreshProducts() {
     try {
@@ -178,7 +179,8 @@ function App() {
     0,
   );
 
-  async function checkout() {
+  async function checkout(event) {
+    event.preventDefault();
     if (submitting) return;
     setCheckoutError('');
     if (!cartItems.length) {
@@ -192,7 +194,7 @@ function App() {
 
     setSubmitting(true);
     try {
-      const directCheckout = await registerWhatsAppCheckout(cartItems, { api, storage: sessionStorage });
+      const directCheckout = await registerWhatsAppCheckout(cartItems, { api, storage: sessionStorage, customerName });
       saveCart(sessionStorage, {});
       sessionStorage.removeItem('doce-pending-order');
       setCart({});
@@ -466,13 +468,27 @@ function App() {
                     </div>
                   ))}
                 </div>
-                <div className="cart-summary">
+                <form className="cart-summary" onSubmit={checkout}>
                   <div><span>Subtotal</span><strong>{formatPrice(cartTotal)}</strong></div>
+                  <label className="checkout-name" htmlFor="checkout-customer-name">
+                    Seu nome <span>(obrigatório)</span>
+                    <input
+                      id="checkout-customer-name"
+                      name="customer_name"
+                      autoComplete="name"
+                      placeholder="Como podemos chamar você?"
+                      required
+                      maxLength={100}
+                      value={customerName}
+                      onChange={event => setCustomerName(event.target.value)}
+                      disabled={submitting}
+                    />
+                  </label>
                   <small>Ao finalizar, seu pedido será aberto diretamente no WhatsApp ♡</small>
-                  <button type="button" disabled={submitting || catalogLoading || !!catalogError || !cartItems.length} className="button button-primary checkout-button" onClick={checkout}>
+                  <button type="submit" disabled={submitting || catalogLoading || !!catalogError || !cartItems.length} className="button button-primary checkout-button">
                     {submitting ? 'Registrando pedido...' : 'Finalizar compra'} <Icon name="arrow" size={18} />
                   </button>
-                </div>
+                </form>
               </>
             )}
           </aside>

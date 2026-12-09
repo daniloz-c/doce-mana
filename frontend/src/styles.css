@@ -209,6 +209,10 @@ h1, h2, h3, p { margin-top: 0; }
 .cart-summary > div { display: flex; justify-content: space-between; font-size: 14px; }
 .cart-summary > small { display: block; margin: 7px 0 18px; color: var(--muted); font-size: 10px; }
 .checkout-button { width: 100%; min-height: 48px; }
+.checkout-name { display: block; margin-top: 18px; font-size: 14px; }
+.checkout-name span { color: var(--muted); font-size: 12px; }
+.checkout-name input { display: block; width: 100%; margin-top: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: white; color: inherit; font: inherit; }
+.checkout-name input:focus { outline: 2px solid var(--berry-dark); outline-offset: 2px; }
 .order-note { margin: 12px 0 0; color: #6b7855; font-size: 10px; line-height: 1.5; }
 .empty-cart { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
 .empty-cart > span { font-size: 46px; }
